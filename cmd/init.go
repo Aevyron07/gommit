@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/fatih/color"
 	"github.com/jagadeesh-2006/gommit/internals/ai"
 	"github.com/jagadeesh-2006/gommit/internals/config"
@@ -18,6 +20,7 @@ var initCmd = &cobra.Command{
 		color.White("Enter your AI provider (anthropic, groq, openai , ollama, gemini): ")
 		var provider string
 		fmt.Scanln(&provider)
+		provider = strings.ToLower(strings.TrimSpace(provider))
 		if provider == "" {
 			color.Red("Provider cannot be empty")
 			return
@@ -39,28 +42,11 @@ var initCmd = &cobra.Command{
 			return
 		}
 
-		color.Cyan("Fetching models...")
-		models, err := p.FetchModels()
-		if err != nil {
-			color.Red("Error fetching models: %s", err)
+		selected, ok := chooseModel(provider, p)
+		if !ok {
+			color.Yellow("Model selection cancelled.")
 			return
 		}
-
-		color.Blue("Available models:")
-		for i, m := range models {
-			color.Blue("%d. %s", i+1, m)
-		}
-
-		color.White("Select a model number: ")
-		var choice int
-		fmt.Scanln(&choice)
-
-		if choice < 1 || choice > len(models) {
-			color.Red("Invalid choice")
-			return
-		}
-
-		selected := models[choice-1]
 
 		color.White("Commit style (conventional, simple, emoji, any): ")
 		var style string

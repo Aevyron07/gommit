@@ -38,66 +38,44 @@ var updateCmd = &cobra.Command{
 		switch choice {
 
 		case 1:
-			color.White("Enter new provider (e.g., groq, openai): ")
+			color.White("Enter new provider (anthropic, groq, openai, gemini, ollama): ")
 			fmt.Scanln(&cfg.Provider)
+			cfg.Provider = strings.ToLower(strings.TrimSpace(cfg.Provider))
 
-			color.White("Enter new API key: ")
-			fmt.Scanln(&cfg.APIKey)
+			if cfg.Provider == "ollama" {
+				cfg.APIKey = "none"
+			} else {
+				color.White("Enter new API key: ")
+				fmt.Scanln(&cfg.APIKey)
+			}
 
 			p := ai.GetProvider(cfg.Provider, cfg.APIKey, "", cfg.CommitStyle, cfg.CustomPrompt)
 			if p == nil {
-				color.Red("Invalid provider. Choose: anthropic, groq, openai")
+				color.Red("Invalid provider. Choose: anthropic, groq, openai, gemini, ollama")
 				return
 			}
 
-			color.Cyan("Fetching models...")
-			models, err := p.FetchModels()
-			if err != nil {
-				color.Red("Error fetching models: %s", err)
+			model, ok := chooseModel(cfg.Provider, p)
+			if !ok {
+				color.Yellow("Model selection cancelled.")
 				return
 			}
-
-			color.Blue("Available models:")
-			for i, m := range models {
-				color.Blue("%d. %s", i+1, m)
-			}
-
-			color.White("Select a model number: ")
-			var choice int
-			fmt.Scanln(&choice)
-
-			if choice < 1 || choice > len(models) {
-				color.Red("Invalid choice")
-				return
-			}
-
-			cfg.Model = models[choice-1]
+			cfg.Model = model
 
 		case 2:
 			// fetch models for the current provider
 			p := ai.GetProvider(cfg.Provider, cfg.APIKey, "", cfg.CommitStyle, cfg.CustomPrompt)
-
-			color.Cyan("Fetching models...")
-			models, err := p.FetchModels()
-			if err != nil {
-				color.Red("Error fetching models: %s", err)
+			if p == nil {
+				color.Red("Invalid provider in configuration: %s", cfg.Provider)
 				return
 			}
 
-			color.Blue("Available models:")
-			for i, m := range models {
-				color.Blue("%d. %s", i+1, m)
-			}
-
-			color.White("Select a model number: ")
-			var choice int
-			fmt.Scanln(&choice)
-
-			if choice < 1 || choice > len(models) {
-				color.Red("Invalid choice")
+			model, ok := chooseModel(cfg.Provider, p)
+			if !ok {
+				color.Yellow("Model selection cancelled.")
 				return
 			}
-			cfg.Model = models[choice-1]
+			cfg.Model = model
 
 		case 3:
 			color.White("Enter new API key: ")
