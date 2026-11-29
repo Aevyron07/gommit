@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -23,52 +24,61 @@ type anthropicModelsResponse struct {
 	Data []struct {
 		ID string `json:"id"`
 	} `json:"data"`
+	HasMore bool   `json:"has_more"`
+	LastID  string `json:"last_id"`
 }
 
 func (a *AnthropicProvider) FetchModels() ([]string, error) {
-	req, err := http.NewRequest("GET", "https://api.anthropic.com/v1/models", nil)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Set("x-api-key", a.APIKey)
-	req.Header.Set("anthropic-version", "2023-06-01")
-
 	client := &http.Client{
 		Timeout: 15 * time.Second,
 	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
+	var models []string
+	afterID := ""
+	seenCursors := map[string]struct{}{}
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	var result anthropicModelsResponse
-	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, err
-	}
-
-	blocked := []string{"instant", "legacy"}
-
-	models := []string{}
-	for _, m := range result.Data {
-		isBlocked := false
-		for _, b := range blocked {
-			if strings.Contains(strings.ToLower(m.ID), b) {
-				isBlocked = true
-				break
-			}
+	for page := 0; page < 10; page++ {
+		endpoint := "https://api.anthropic.com/v1/models?limit=1000"
+		if afterID != "" {
+			endpoint += "&after_id=" + url.QueryEscape(afterID)
 		}
-		if !isBlocked {
-			models = append(models, m.ID)
+		req, err := http.NewRequest("GET", endpoint, nil)
+		if err != nil {
+			return nil, err
 		}
+		req.Header.Set("x-api-key", a.APIKey)
+		req.Header.Set("anthropic-version", "2023-06-01")
+
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("could not reach Anthropic; check internet connection")
+		}
+		body, readErr := readModelListResponse(resp, "Anthropic")
+		resp.Body.Close()
+		if readErr != nil {
+			return nil, readErr
+		}
+
+		var result anthropicModelsResponse
+		if err := json.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("decoding Anthropic model list: %w", err)
+		}
+		for _, model := range result.Data {
+			models = append(models, model.ID)
+		}
+		if !result.HasMore {
+			return normalizeModelIDs(models), nil
+		}
+		if strings.TrimSpace(result.LastID) == "" {
+			return nil, fmt.Errorf("Anthropic model list reports another page without a cursor")
+		}
+		if _, exists := seenCursors[result.LastID]; exists {
+			return nil, fmt.Errorf("Anthropic model list pagination repeated a cursor")
+		}
+		afterID = result.LastID
+		seenCursors[afterID] = struct{}{}
 	}
-	return models, nil
+
+	return nil, fmt.Errorf("Anthropic model list exceeded the 10-page safety limit")
 }
 
 type anthropicRequest struct {

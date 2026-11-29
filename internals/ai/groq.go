@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/jagadeesh-2006/gommit/internals/commitstyle"
@@ -42,7 +41,7 @@ func (g *GroqProvider) FetchModels() ([]string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := readModelListResponse(resp, "Groq")
 	if err != nil {
 		return nil, err
 	}
@@ -52,19 +51,12 @@ func (g *GroqProvider) FetchModels() ([]string, error) {
 		return nil, err
 	}
 
-	allowed := []string{"llama", "mixtral", "gemma", "qwen", "deepseek"}
-
-	models := []string{}
+	models := make([]string, 0, len(result.Data))
 	for _, m := range result.Data {
-		for _, a := range allowed {
-			if strings.Contains(strings.ToLower(m.ID), a) {
-				models = append(models, m.ID)
-				break
-			}
-		}
+		models = append(models, m.ID)
 	}
 
-	return models, nil
+	return normalizeModelIDs(models), nil
 }
 
 type groqRequest struct {

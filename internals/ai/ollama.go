@@ -38,7 +38,7 @@ func (o *OllamaProvider) FetchModels() ([]string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := readModelListResponse(resp, "Ollama")
 	if err != nil {
 		return nil, err
 	}
@@ -52,12 +52,12 @@ func (o *OllamaProvider) FetchModels() ([]string, error) {
 		return nil, fmt.Errorf("no models found — pull one with `ollama pull llama3`")
 	}
 
-	models := []string{}
+	models := make([]string, 0, len(result.Models))
 	for _, m := range result.Models {
 		models = append(models, m.Name)
 	}
 
-	return models, nil
+	return normalizeModelIDs(models), nil
 }
 
 // ---- GenerateCommitMessage ----

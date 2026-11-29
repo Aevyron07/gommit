@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -21,63 +22,63 @@ type GeminiProvider struct {
 
 type geminiModelsResponse struct {
 	Models []struct {
-		Name string `json:"name"`
+		Name                       string   `json:"name"`
+		SupportedGenerationMethods []string `json:"supportedGenerationMethods"`
 	} `json:"models"`
+	NextPageToken string `json:"nextPageToken"`
 }
 
 func (g *GeminiProvider) FetchModels() ([]string, error) {
-	url := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models?key=%s", g.APIKey)
-
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return nil, err
-	}
-
+	const baseURL = "https://generativelanguage.googleapis.com/v1beta/models"
 	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("could not reach Gemini — check internet connection")
-	}
-	defer resp.Body.Close()
+	var models []string
+	pageToken := ""
+	seenTokens := map[string]struct{}{}
 
-	switch resp.StatusCode {
-	case 401, 403:
-		return nil, fmt.Errorf("invalid API key — check your Gemini key")
-	case 429:
-		return nil, fmt.Errorf("rate limit exceeded — try again later")
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	var result geminiModelsResponse
-	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, err
-	}
-
-	allowedModels := map[string]bool{
-		"gemini-2.5-flash":      true,
-		"gemini-2.5-pro":        true,
-		"gemini-2.5-flash-lite": true,
-		"gemini-3.1-flash-lite": true,
-		"gemini-3.1-pro":        true,
-		"gemini-3-flash":        true,
-		"gemini-flash-latest":   true,
-	}
-
-	models := []string{}
-	for _, m := range result.Models {
-		parts := strings.Split(m.Name, "/")
-		id := parts[len(parts)-1]
-
-		if allowedModels[id] {
-			models = append(models, id)
+	for page := 0; page < 10; page++ {
+		query := url.Values{"pageSize": []string{"1000"}}
+		if pageToken != "" {
+			query.Set("pageToken", pageToken)
 		}
+		req, err := http.NewRequest("GET", baseURL+"?"+query.Encode(), nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("x-goog-api-key", g.APIKey)
+
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("could not reach Gemini; check internet connection")
+		}
+		body, readErr := readModelListResponse(resp, "Gemini")
+		resp.Body.Close()
+		if readErr != nil {
+			return nil, readErr
+		}
+
+		var result geminiModelsResponse
+		if err := json.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("decoding Gemini model list: %w", err)
+		}
+		for _, model := range result.Models {
+			for _, method := range model.SupportedGenerationMethods {
+				if method == "generateContent" {
+					models = append(models, strings.TrimPrefix(model.Name, "models/"))
+					break
+				}
+			}
+		}
+		pageToken = result.NextPageToken
+		if pageToken == "" {
+			return normalizeModelIDs(models), nil
+		}
+		if _, exists := seenTokens[pageToken]; exists {
+			return nil, fmt.Errorf("Gemini model list pagination repeated a page token")
+		}
+		seenTokens[pageToken] = struct{}{}
 	}
 
-	return models, nil
+	return nil, fmt.Errorf("Gemini model list exceeded the 10-page safety limit")
 }
 
 // ---- GenerateCommitMessage ----

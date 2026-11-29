@@ -42,7 +42,7 @@ func (g *OpenAIProvider) FetchModels() ([]string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := readModelListResponse(resp, "OpenAI")
 	if err != nil {
 		return nil, err
 	}
@@ -51,19 +51,12 @@ func (g *OpenAIProvider) FetchModels() ([]string, error) {
 	if err := json.Unmarshal(body, &result); err != nil {
 		return nil, err
 	}
-	allowed := []string{"gpt-3", "gpt-4", "o1", "o3"}
-
-	models := []string{}
+	models := make([]string, 0, len(result.Data))
 	for _, m := range result.Data {
-		for _, a := range allowed {
-			if strings.Contains(strings.ToLower(m.ID), a) {
-				models = append(models, m.ID)
-				break
-			}
-		}
+		models = append(models, m.ID)
 	}
 
-	return models, nil
+	return normalizeModelIDs(models), nil
 }
 
 type openAIRequest struct {
