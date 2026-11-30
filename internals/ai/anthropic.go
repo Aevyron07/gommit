@@ -66,7 +66,7 @@ func (a *AnthropicProvider) FetchModels() ([]string, error) {
 			models = append(models, model.ID)
 		}
 		if !result.HasMore {
-			return normalizeModelIDs(models), nil
+			return normalizeDiscoveredModelIDs("Anthropic", models)
 		}
 		if strings.TrimSpace(result.LastID) == "" {
 			return nil, fmt.Errorf("Anthropic model list reports another page without a cursor")

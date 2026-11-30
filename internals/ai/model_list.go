@@ -52,3 +52,11 @@ func normalizeModelIDs(ids []string) []string {
 	sort.Strings(models)
 	return models
 }
+
+func normalizeDiscoveredModelIDs(provider string, ids []string) ([]string, error) {
+	models := normalizeModelIDs(ids)
+	if len(models) == 0 {
+		return nil, fmt.Errorf("%s model discovery returned no usable models", provider)
+	}
+	return models, nil
+}

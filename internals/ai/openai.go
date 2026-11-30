@@ -56,7 +56,7 @@ func (g *OpenAIProvider) FetchModels() ([]string, error) {
 		models = append(models, m.ID)
 	}
 
-	return normalizeModelIDs(models), nil
+	return normalizeDiscoveredModelIDs("OpenAI", models)
 }
 
 type openAIRequest struct {

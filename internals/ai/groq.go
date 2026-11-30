@@ -56,7 +56,7 @@ func (g *GroqProvider) FetchModels() ([]string, error) {
 		models = append(models, m.ID)
 	}
 
-	return normalizeModelIDs(models), nil
+	return normalizeDiscoveredModelIDs("Groq", models)
 }
 
 type groqRequest struct {

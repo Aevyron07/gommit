@@ -70,7 +70,7 @@ func (g *GeminiProvider) FetchModels() ([]string, error) {
 		}
 		pageToken = result.NextPageToken
 		if pageToken == "" {
-			return normalizeModelIDs(models), nil
+			return normalizeDiscoveredModelIDs("Gemini", models)
 		}
 		if _, exists := seenTokens[pageToken]; exists {
 			return nil, fmt.Errorf("Gemini model list pagination repeated a page token")

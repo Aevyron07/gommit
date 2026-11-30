@@ -48,16 +48,16 @@ func (o *OllamaProvider) FetchModels() ([]string, error) {
 		return nil, err
 	}
 
-	if len(result.Models) == 0 {
-		return nil, fmt.Errorf("no models found — pull one with `ollama pull llama3`")
-	}
-
 	models := make([]string, 0, len(result.Models))
 	for _, m := range result.Models {
 		models = append(models, m.Name)
 	}
 
-	return normalizeModelIDs(models), nil
+	normalized, err := normalizeDiscoveredModelIDs("Ollama", models)
+	if err != nil {
+		return nil, fmt.Errorf("%w; pull one with `ollama pull llama3`", err)
+	}
+	return normalized, nil
 }
 
 // ---- GenerateCommitMessage ----
