@@ -3,9 +3,9 @@
 ![demo](assets/demo.png)
 # Gommit ⚡
 
-**AI-powered git commit message generator — single binary, no Node required.**
+**A tool for generating commit messages — single binary, no Node required.**
 
-> If gommit saved you time today, a ⭐ helps others find it.[Give it a star →](https://github.com/jagadeesh-2006/gommit)
+> If gommit saved you time today, a ⭐ helps others find it.[Give it a star →](https://github.com/Aevyron07/gommit)
 </div>
 
 ---
@@ -32,10 +32,10 @@ Every existing AI commit tool requires Node.js — which means npm, a runtime, a
 
 ```bash
 # requires Go installed — https://go.dev/dl/
-go install github.com/jagadeesh-2006/gommit@latest
+go install github.com/Aevyron07/gommit@latest
 ```
 
-Or download the binary directly from [Releases](https://github.com/jagadeesh-2006/gommit/releases/latest):
+Or download the binary directly from [Releases](https://github.com/Aevyron07/gommit/releases/latest):
 1. Download `gommit_windows_amd64.zip`
 2. Extract `gommit.exe`
 3. Move to a folder in your PATH:
@@ -50,17 +50,17 @@ copy gommit.exe %USERPROFILE%\go\bin\
 
 ```bash
 # requires Go installed — https://go.dev/dl/
-go install github.com/jagadeesh-2006/gommit@latest
+go install github.com/Aevyron07/gommit@latest
 ```
 
-Or download from [Releases](https://github.com/jagadeesh-2006/gommit/releases/latest):
+Or download from [Releases](https://github.com/Aevyron07/gommit/releases/latest):
 ```bash
 # Intel Mac
-curl -L https://github.com/jagadeesh-2006/gommit/releases/latest/download/gommit_darwin_amd64.tar.gz | tar xz
+curl -L https://github.com/Aevyron07/gommit/releases/latest/download/gommit_darwin_amd64.tar.gz | tar xz
 sudo mv gommit /usr/local/bin/
 
 # Apple Silicon (M1/M2/M3)
-curl -L https://github.com/jagadeesh-2006/gommit/releases/latest/download/gommit_darwin_arm64.tar.gz | tar xz
+curl -L https://github.com/Aevyron07/gommit/releases/latest/download/gommit_darwin_arm64.tar.gz | tar xz
 sudo mv gommit /usr/local/bin/
 ```
 
@@ -70,12 +70,12 @@ sudo mv gommit /usr/local/bin/
 
 ```bash
 # requires Go installed — https://go.dev/dl/
-go install github.com/jagadeesh-2006/gommit@latest
+go install github.com/Aevyron07/gommit@latest
 ```
 
-Or download from [Releases](https://github.com/jagadeesh-2006/gommit/releases/latest):
+Or download from [Releases](https://github.com/Aevyron07/gommit/releases/latest):
 ```bash
-curl -L https://github.com/jagadeesh-2006/gommit/releases/latest/download/gommit_linux_amd64.tar.gz | tar xz
+curl -L https://github.com/Aevyron07/gommit/releases/latest/download/gommit_linux_amd64.tar.gz | tar xz
 sudo mv gommit /usr/local/bin/
 ```
 
@@ -84,7 +84,7 @@ sudo mv gommit /usr/local/bin/
 ### Build from Source
 
 ```bash
-git clone https://github.com/jagadeesh-2006/gommit.git
+git clone https://github.com/Aevyron07/gommit.git
 cd gommit
 go mod tidy
 go build -o gommit .
@@ -172,87 +172,8 @@ gommit run -s           # shorthand
 
 gommit run --no-smart   # disable even if thresholds are met
 ```
-
 ---
 
-### How it works
-
-```
-Auto-grouped staged files:
-
-  📦 Code    3 file(s), 156 line(s) changed
-  ⚙️  Config  1 file(s), 3 line(s) changed
-  📄 Docs    2 file(s), 45 line(s) changed
-  🚫 Skip    2 file(s) — lock files ignored automatically
-
-─── 📦 Code / src/auth ───
-   src/auth/session.go [+24 -8]
-   src/auth/middleware.go [+12 -3]
-
-  1. fix(auth): enforce secure flag when SameSite is none
-  2. feat(auth): add session expiry validation
-  3. refactor(auth): consolidate cookie security checks
-
-Select (1/2/3), [e]dit, [s]kip, [r]egenerate:
-> 1
-✅ fix(auth): enforce secure flag when SameSite is none
-
-─── ⚙️  Config ───
-   config/app.yaml [+3 -1]
-
-  1. chore(config): increase request timeout to 60s
-  2. chore: update connection pool settings
-  3. build(config): adjust timeout for slow network environments
-
-Select (1/2/3), [e]dit, [s]kip, [r]egenerate:
-> 1
-✅ chore(config): increase request timeout to 60s
-
-─── 📄 Docs ───
-   README.md [+45 -4]
-
-  1. docs: update installation and usage instructions
-  2. docs(readme): add smart mode documentation
-  3. docs: improve quick start guide
-
-Select (1/2/3), [e]dit, [s]kip, [r]egenerate:
-> 2
-✅ docs(readme): add smart mode documentation
-
-🚫 Skipped 2 lock file(s) — no value in commits
-
-✅ Done. 3 commits created.
-```
-
----
-
-### File grouping
-
-| Group | Files included | Commit prefix |
-|---|---|---|
-| 📦 Code | .go, .ts, .py, .js, .rs, .java, etc. | `feat` / `fix` / `refactor` |
-| ⚙️ Config | .yaml, .yml, .toml, .env, Dockerfile, Makefile | `chore` / `build` |
-| 📄 Docs | .md, .rst, README, CHANGELOG, LICENSE | `docs` |
-| 🧪 Test | *_test.go, *.test.ts, *.spec.js, /tests/ | `test` |
-| 🔧 CI | .github/, .gitlab-ci, Jenkinsfile, .circleci | `ci` |
-| 🚫 Skip | package-lock.json, go.sum, yarn.lock, *.min.js | ignored silently |
-
-Code files are further split by directory — files in `src/auth/` and `src/api/` get separate commits automatically.
-
----
-
-### What smart mode does internally
-
-For each group gommit:
-
-1. Fetches only the relevant diff using the right git command per group type
-   - Code files → `git diff -U0` (changed lines only, no surrounding context)
-   - Config files → `git diff --word-diff` (shows only changed values inline)
-2. Extracts function signatures, hunk context, and high-signal logic lines
-3. Scores files by importance — entrypoints and new files rank higher
-4. Packs everything within a token budget — most important files get full detail, rest get a one-liner
-5. Sends one structured prompt per group to the AI
-6. Commits only that group's files — other staged files stay staged for the next group
 
 > **Note:** Smart mode is still being improved. For very complex diffs use `[r]egenerate` or `[e]dit` when needed.
 
@@ -497,7 +418,7 @@ rm /usr/local/bin/gommit
 - Smart mode accuracy improvements
 
 **Have an idea or found a bug?**
-→ [Open an issue](https://github.com/jagadeesh-2006/gommit/issues) — all suggestions welcome
+→ [Open an issue](https://github.com/Aevyron07/gommit/issues) — all suggestions welcome
 
 ---
 
