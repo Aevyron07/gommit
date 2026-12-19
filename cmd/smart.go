@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Aevyron07/gommit/internals/ai"
+	"github.com/Aevyron07/gommit/internals/git"
+	"github.com/Aevyron07/gommit/internals/grouping"
 	"github.com/chzyer/readline"
 	"github.com/fatih/color"
-	"github.com/jagadeesh-2006/gommit/internals/ai"
-	"github.com/jagadeesh-2006/gommit/internals/git"
-	"github.com/jagadeesh-2006/gommit/internals/grouping"
 )
 
 type SmartRunner struct {

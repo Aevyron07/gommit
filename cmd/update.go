@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Aevyron07/gommit/internals/ai"
+	"github.com/Aevyron07/gommit/internals/config"
 	"github.com/fatih/color"
-	"github.com/jagadeesh-2006/gommit/internals/ai"
-	"github.com/jagadeesh-2006/gommit/internals/config"
 	"github.com/spf13/cobra"
 )
 

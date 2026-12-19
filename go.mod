@@ -1,4 +1,4 @@
-module github.com/jagadeesh-2006/gommit
+module github.com/Aevyron07/gommit
 
 go 1.25.0
 

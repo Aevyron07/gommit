@@ -1,20 +1,20 @@
 package cmd
 
 import (
+	"github.com/Aevyron07/gommit/internals/config"
 	"github.com/fatih/color"
-	"github.com/jagadeesh-2006/gommit/internals/config"
 	"github.com/spf13/cobra"
 )
 
 var configCmd = &cobra.Command{
-	Use:   "config",
+	Use:     "config",
 	Aliases: []string{"cfg"},
-	Short: "Configure Gommit settings",
+	Short:   "Configure Gommit settings",
 	Run: func(cmd *cobra.Command, args []string) {
-		if !config.Exists(){
+		if !config.Exists() {
 			color.Red("No existing configuration found. Please run 'gommit init' to set up your configuration.")
 			return
-		}	
+		}
 		cfg, err := config.Load()
 		if err != nil {
 			color.Red("Error loading configuration: %s", err)
@@ -23,7 +23,7 @@ var configCmd = &cobra.Command{
 		color.White("Current Configuration:")
 		color.White("Provider:     %s", cfg.Provider)
 		color.White("Model: %s", cfg.Model)
-		color.White("API Key: %s", cfg.APIKey[:8]+"********") 
+		color.White("API Key: %s", cfg.APIKey[:8]+"********")
 		color.White("Commit Style: %s", cfg.CommitStyle)
 		prompt := cfg.CustomPrompt
 		if prompt == "" {

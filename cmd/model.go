@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Aevyron07/gommit/internals/ai"
 	"github.com/fatih/color"
-	"github.com/jagadeesh-2006/gommit/internals/ai"
 )
 
 func chooseModel(provider string, p ai.Provider) (string, bool) {

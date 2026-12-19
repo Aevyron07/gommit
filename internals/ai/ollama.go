@@ -9,7 +9,7 @@ import (
 
 	"time"
 
-	"github.com/jagadeesh-2006/gommit/internals/commitstyle"
+	"github.com/Aevyron07/gommit/internals/commitstyle"
 )
 
 type OllamaProvider struct {

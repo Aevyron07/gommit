@@ -1,7 +1,7 @@
 package grouping
 
 import (
-	"github.com/jagadeesh-2006/gommit/internals/git"
+	"github.com/Aevyron07/gommit/internals/git"
 )
 
 func GetStagedFileNames() ([]string, error) {

@@ -3,13 +3,16 @@ package cmd
 import (
 	"fmt"
 	"os"
+
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
+
 var rootCmd = &cobra.Command{
 	Use:   "gommit",
 	Short: "AI-powered commit message generator",
 }
+
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
 		color.Red("Error: %s", err)
@@ -17,7 +20,7 @@ func Execute() {
 	}
 }
 
-func init(){
+func init() {
 	rootCmd.CompletionOptions.DisableDefaultCmd = true
 	rootCmd.AddCommand(initCmd)
 	rootCmd.AddCommand(runCmd)
@@ -30,6 +33,6 @@ func init(){
 
 	rootCmd.SetHelpFunc(func(cmd *cobra.Command, args []string) {
 		defaultHelp(cmd, args)
-		fmt.Println("\n⭐ Star us: https://github.com/jagadeesh-2006/gommit")
+		fmt.Println("\n⭐ Star us: https://github.com/Aevyron07/gommit")
 	})
 }

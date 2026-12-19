@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/jagadeesh-2006/gommit/internals/git"
+	"github.com/Aevyron07/gommit/internals/git"
 )
 
 type FileGroup int
